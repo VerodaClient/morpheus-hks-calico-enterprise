@@ -273,6 +273,7 @@ Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 |---|---|
 | Morpheus cluster **Refresh** | Calico Enterprise unchanged |
 | Morpheus cluster **Refresh Daily** (the nightly job) | Calico Enterprise unchanged |
+| Reboot a worker (one running Calico kube-controllers, Linseed and Kibana) | Node back in about 1 minute, every component Available again about 2.5 minutes after the reboot, Calico Enterprise unchanged, demo policies still enforced |
 
 "Unchanged" means the operator, the Installation and every Calico Enterprise image matched a snapshot taken before the refresh, and every component stayed Available.
 
@@ -282,7 +283,7 @@ Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 |---|---|
 | Add a worker node from Morpheus | Does the new node get Calico Enterprise, or does Morpheus apply its own Calico? |
 | HKS Kubernetes upgrade from Morpheus | Does the upgrade reinstall Calico Open Source? |
-| Reboot a node from Morpheus | Calico Enterprise comes back cleanly |
+| Power off the whole host and back on | Morpheus, HKS and Calico Enterprise all recover by themselves |
 | VM to pod IP directly, using BGP | Needs a BGP-capable network |
 | Run overnight on larger nodes | Stability without the memory pressure of 4 GB nodes |
 
