@@ -23,7 +23,7 @@ Build an HKS cluster with HPE Morpheus, then upgrade its built-in Calico Open So
 7. [Upgrade to Calico Enterprise](#6-upgrade-to-calico-enterprise)
 8. [Open the web console](#7-open-the-web-console)
 9. [Try the demo policies](#8-try-the-demo-policies)
-10. [Morpheus lifecycle tests](#9-morpheus-lifecycle-tests)
+10. [Tested so far, and what's left](#9-tested-so-far-and-whats-left)
 11. [Known issues](#known-issues)
 
 ## Lab setup
@@ -232,14 +232,25 @@ To see flows in the web console sooner, shorten the flush interval:
 kubectl patch felixconfiguration default --type merge -p '{"spec":{"flowLogsFlushInterval":"15s","dnsLogsFlushInterval":"15s"}}'
 ```
 
-## 9. Morpheus lifecycle tests
+## 9. Tested so far, and what's left
 
-| Morpheus action | Result |
+**Tested**
+
+| Test | Result |
 |---|---|
-| Cluster **Refresh** | Calico Enterprise unchanged |
-| Cluster **Refresh Daily** (the nightly job) | Calico Enterprise unchanged |
-| Add a worker node | not yet tested |
-| HKS Kubernetes upgrade | not yet tested |
+| Morpheus cluster **Refresh** | Calico Enterprise unchanged |
+| Morpheus cluster **Refresh Daily** (the nightly job) | Calico Enterprise unchanged |
+
+"Unchanged" means the operator, the Installation and every Calico Enterprise image matched a snapshot taken before the refresh, and every component stayed Available.
+
+**Still to test**
+
+| Test | Why it matters |
+|---|---|
+| Add a worker node from Morpheus | Does the new node get Calico Enterprise, or does Morpheus apply its own Calico? |
+| HKS Kubernetes upgrade from Morpheus | Does the upgrade reinstall Calico Open Source? |
+| Reboot a node from Morpheus | Calico Enterprise comes back cleanly |
+| Run overnight on larger nodes | Stability without the memory pressure of 4 GB nodes |
 
 ## Known issues
 
