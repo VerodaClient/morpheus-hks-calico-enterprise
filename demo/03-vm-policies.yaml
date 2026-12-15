@@ -1,0 +1,45 @@
+# VMs on HVM, as a named network set. Add each VM's IP here.
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkSet
+metadata:
+  name: hvm-vms
+  labels:
+    role: hvm-vm
+spec:
+  nets:
+    - 192.168.0.201/32
+---
+# Security tier: in the demo namespace, only the client may reach HVM VMs. Everything else passes on.
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: security.demo-hvm-vms-client-only
+spec:
+  tier: security
+  order: 100
+  selector: projectcalico.org/namespace == "demo" && app != "client"
+  types: [Egress]
+  egress:
+    - action: Deny
+      destination:
+        selector: role == "hvm-vm"
+    - action: Pass
+---
+# Default tier: the client may reach HVM VMs on 443.
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: default.client-to-hvm-vms
+  namespace: demo
+spec:
+  tier: default
+  order: 105
+  selector: app == "client"
+  types: [Egress]
+  egress:
+    - action: Allow
+      protocol: TCP
+      destination:
+        selector: role == "hvm-vm"
+        namespaceSelector: global()   # needed to match a GlobalNetworkSet from a namespaced policy
+        ports: [443]

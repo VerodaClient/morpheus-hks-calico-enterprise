@@ -232,6 +232,37 @@ To see flows in the web console sooner, shorten the flush interval:
 kubectl patch felixconfiguration default --type merge -p '{"spec":{"flowLogsFlushInterval":"15s","dnsLogsFlushInterval":"15s"}}'
 ```
 
+### Pods and VMs on HVM
+
+The Morpheus Manager VM (`192.168.0.201`) sits on the same Compute network as the HKS nodes, so it stands in for any VM on HVM.
+
+**VM to pod:** expose the frontend as a NodePort and call it from the VM.
+
+```sh
+kubectl -n demo expose deploy frontend --name frontend-nodeport --type NodePort --port 80
+kubectl -n demo get svc frontend-nodeport     # note the port
+# from the VM
+curl http://192.168.0.210:<port>              # works through any node
+```
+
+**Pod to VM, with policy:** put the VM in a named network set, and let only the client reach it.
+
+```sh
+kubectl apply -f demo/03-vm-policies.yaml
+sh demo/test.sh
+```
+
+| Test | Result | Policy |
+|---|---|---|
+| VM to frontend (NodePort) | allowed | |
+| client to VM, port 443 | allowed | `default.client-to-hvm-vms` |
+| frontend to VM, port 443 | **blocked** | `security.demo-hvm-vms-client-only` |
+
+Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
+
+- A namespaced policy needs `namespaceSelector: global()` to match a `GlobalNetworkSet`.
+- VMs can't reach pod IPs directly in this lab, because the pods sit behind VXLAN with no BGP router. With a BGP fabric, Calico can advertise pod IPs to the network.
+
 ## 9. Tested so far, and what's left
 
 **Tested**
@@ -250,6 +281,7 @@ kubectl patch felixconfiguration default --type merge -p '{"spec":{"flowLogsFlus
 | Add a worker node from Morpheus | Does the new node get Calico Enterprise, or does Morpheus apply its own Calico? |
 | HKS Kubernetes upgrade from Morpheus | Does the upgrade reinstall Calico Open Source? |
 | Reboot a node from Morpheus | Calico Enterprise comes back cleanly |
+| VM to pod IP directly, using BGP | Needs a BGP-capable network |
 | Run overnight on larger nodes | Stability without the memory pressure of 4 GB nodes |
 
 ## Known issues
