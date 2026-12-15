@@ -61,11 +61,13 @@ You also need:
 
 1. **Infrastructure > Network > IP Pools > + Add**. Create `home-lab-pool` with the range `192.168.0.210` to `192.168.0.229`. Keep it outside your router's DHCP range.
 
+![IP pool](images/02-ip-pool.png)
+
 2. Edit the **Compute** network:
 
 | Field | Value |
 |---|---|
-| CIDR | `192.168.0.0/24` (the import fills in the host address, so correct it) |
+| CIDR | the imported value, here `192.168.0.200/24`, worked as is |
 | Gateway | `192.168.0.1` |
 | DNS | `8.8.8.8` |
 | DHCP server | off |
@@ -74,6 +76,10 @@ You also need:
 Imported networks, before editing:
 
 ![Imported networks](images/02-networks-imported.png)
+
+The edited Compute network. Set the network pool to `home-lab-pool` further down the same form.
+
+![Edit Compute network](images/02-edit-compute-network.png)
 
 3. Leave **Management** as it is.
 
@@ -86,12 +92,15 @@ HKS needs at least 3 workers, and the smallest stock plan is 8 GB. To fit on one
 | Field | Value |
 |---|---|
 | Name | `2 CPU, 4GB Memory (lab)` |
+| Code | `kvm-vm-4096-lab` |
 | Provision type | KVM |
 | Storage | 80 GB |
 | Memory | 4096 MB |
 | Cores / cores per socket | 2 / 1 |
 | Max disks | 4 |
 | Add volumes, customize root volume, customize extra volumes | all ticked |
+
+![Service plan](images/03-service-plan.png)
 
 Open the plan again after saving and check the values stuck.
 
@@ -121,6 +130,10 @@ The review page should look like this:
 ![Review](images/04-review.png)
 
 The build takes about 10 minutes. Nodes get `.210` to `.213` from the pool.
+
+![Clusters](images/04-clusters.png)
+
+![HKS cluster](images/04-hks-cluster.png)
 
 
 ## 5. Check what HKS installed
