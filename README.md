@@ -4,7 +4,9 @@ Build an HKS cluster with HPE Morpheus, then upgrade its built-in Calico Open So
 
 For how the pieces fit together, see the [high-level design](HLD.md).
 
-**Result:** the standard Calico Open Source to Calico Enterprise operator upgrade works on HKS as shipped. It took about 10 minutes, and Calico Enterprise survives Morpheus cluster refreshes.
+**Result:** the standard Calico Open Source to Calico Enterprise operator upgrade works on HKS as shipped. It took about 10 minutes, and Calico Enterprise survives Morpheus cluster refreshes and node reboots.
+
+> **An HKS Kubernetes upgrade from Morpheus puts Calico Open Source back.** At the end of the upgrade, Morpheus re-applies its own Calico manifest. See [Tested so far](#9-tested-so-far-and-whats-left).
 
 | | Version |
 |---|---|
@@ -30,7 +32,11 @@ For how the pieces fit together, see the [high-level design](HLD.md).
 
 ## Lab setup
 
-- One host running Ubuntu 24.04 (4 cores, 8 threads, 32 GB RAM, 1 TB NVMe) on a flat `192.168.0.0/24` network, with the gateway at `.1`.
+- One host (4 cores, 8 threads, 32 GB RAM, 1 TB NVMe) on a flat `192.168.0.0/24` network, with the gateway at `.1`.
+- Install media from HPE:
+  - `HPE_HVM_Install_24.04_S6E64-11302.iso` for the host (Ubuntu 24.04 with HVM)
+  - `HPE_Morpheus_Manager_SW_image_v9.1.2-1_S6E64-11298.iso` for the Morpheus Manager VM
+  - a Morpheus licence file
 - The Morpheus Manager VM on that host: 4 vCPU and 12 GB.
 - HKS nodes: 1 control plane and 3 workers, each with 2 vCPU and 4 GB.
 
@@ -273,6 +279,7 @@ Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 |---|---|
 | Morpheus cluster **Refresh** | Calico Enterprise unchanged |
 | Morpheus cluster **Refresh Daily** (the nightly job) | Calico Enterprise unchanged |
+| HKS Kubernetes upgrade, 1.34.13 to 1.35.12, from Morpheus | Kubernetes upgraded and Calico Enterprise kept working through every node drain. **Then Morpheus re-applied its Calico Open Source manifest:** the operator went back to v1.40.8, the Installation to `variant: Calico`, and the pull secret to Morpheus's own. Running pods kept the Enterprise images and policy was still enforced, but the operator no longer manages Calico Enterprise. |
 | Reboot a worker (one running Calico kube-controllers, Linseed and Kibana) | Node back in about 1 minute, every component Available again about 2.5 minutes after the reboot, Calico Enterprise unchanged, demo policies still enforced |
 
 "Unchanged" means the operator, the Installation and every Calico Enterprise image matched a snapshot taken before the refresh, and every component stayed Available.
@@ -282,7 +289,8 @@ Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 | Test | Why it matters |
 |---|---|
 | Add a worker node from Morpheus | Does the new node get Calico Enterprise, or does Morpheus apply its own Calico? |
-| HKS Kubernetes upgrade from Morpheus | Does the upgrade reinstall Calico Open Source? |
+| Re-run the Calico Enterprise upgrade after an HKS upgrade | Is that enough to recover, as a workaround? |
+| A Morpheus option to leave the CNI alone on upgrade | Would avoid the revert altogether |
 | Power off the whole host and back on | Morpheus, HKS and Calico Enterprise all recover by themselves |
 | VM to pod IP directly, using BGP | Needs a BGP-capable network |
 | Run overnight on larger nodes | Stability without the memory pressure of 4 GB nodes |
@@ -296,4 +304,5 @@ Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 | "Two volumes are required for kubernetes server" | Add a second (data) volume |
 | "Node Count must be at least 3" | HKS needs at least 3 workers, so use a smaller plan |
 | Nodes go NotReady and the Calico API stops answering | Out of memory on 4 GB nodes. Use bigger nodes. |
+| After an HKS Kubernetes upgrade, Calico is Open Source again | Morpheus re-applies its Calico manifest at the end of the upgrade. Re-running the Calico Enterprise upgrade is the likely fix, not yet tested. |
 | `curl https://www.hpe.com` fails with no policy in place | That site rejects curl. Test with `support.hpe.com`. |
