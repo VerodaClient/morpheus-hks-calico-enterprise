@@ -1,0 +1,52 @@
+# Trimmed from custom-resources-upgrade-from-calico.yaml (Calico Enterprise v3.23.6) to fit small lab nodes.
+# Removed to save memory: IntrusionDetection, PolicyRecommendation. Add them back on larger nodes.
+apiVersion: operator.tigera.io/v1
+kind: Installation
+metadata:
+  name: default
+spec:
+  variant: TigeraSecureEnterprise
+  imagePullSecrets:
+    - name: tigera-pull-secret
+---
+apiVersion: operator.tigera.io/v1
+kind: Manager
+metadata:
+  name: tigera-secure
+---
+apiVersion: operator.tigera.io/v1
+kind: APIServer
+metadata:
+  name: default
+---
+apiVersion: operator.tigera.io/v1
+kind: LogStorage
+metadata:
+  name: tigera-secure
+spec:
+  nodes:
+    count: 1
+    resourceRequirements:
+      requests:
+        cpu: 250m
+        memory: 1536Mi
+      limits:
+        cpu: "1"
+        memory: 1536Mi
+  retention:
+    flows: 2
+    auditReports: 2
+    snapshots: 2
+    complianceReports: 2
+    dnsLogs: 2
+    bgpLogs: 2
+---
+apiVersion: operator.tigera.io/v1
+kind: LogCollector
+metadata:
+  name: tigera-secure
+---
+apiVersion: operator.tigera.io/v1
+kind: Monitor
+metadata:
+  name: tigera-secure

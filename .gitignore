@@ -1,0 +1,5 @@
+# Never commit these
+license.yaml
+*pull-secret*.json
+*token*
+kubeconfig*

@@ -1,0 +1,76 @@
+# Tier for platform/security team policies, evaluated before the default tier.
+apiVersion: projectcalico.org/v3
+kind: Tier
+metadata:
+  name: security
+spec:
+  order: 100
+---
+# STAGED default-deny for the demo namespace: shows in the UI what WOULD be denied, enforces nothing.
+apiVersion: projectcalico.org/v3
+kind: StagedGlobalNetworkPolicy
+metadata:
+  name: security.demo-default-deny
+spec:
+  tier: security
+  order: 1000
+  selector: projectcalico.org/namespace == "demo"
+  types: [Ingress, Egress]
+  egress:
+  - action: Allow
+    protocol: UDP
+    destination:
+      selector: k8s-app == "kube-dns"
+      namespaceSelector: projectcalico.org/name == "kube-system"
+      ports: [53]
+  - action: Deny
+  ingress:
+  - action: Deny
+---
+# Backend accepts traffic only from the frontend.
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: default.backend-from-frontend
+  namespace: demo
+spec:
+  tier: default
+  order: 100
+  selector: app == "backend"
+  types: [Ingress]
+  ingress:
+  - action: Allow
+    protocol: TCP
+    source:
+      selector: app == "frontend"
+    destination:
+      ports: [80]
+---
+# DNS policy: the client may reach the frontend and *.hpe.com, nothing else on the internet.
+apiVersion: projectcalico.org/v3
+kind: NetworkPolicy
+metadata:
+  name: default.client-egress
+  namespace: demo
+spec:
+  tier: default
+  order: 110
+  selector: app == "client"
+  types: [Egress]
+  egress:
+  - action: Allow
+    protocol: UDP
+    destination:
+      selector: k8s-app == "kube-dns"
+      namespaceSelector: projectcalico.org/name == "kube-system"
+      ports: [53]
+  - action: Allow
+    protocol: TCP
+    destination:
+      selector: app == "frontend"
+      ports: [80]
+  - action: Allow
+    protocol: TCP
+    destination:
+      domains: ["*.hpe.com", "hpe.com"]
+      ports: [443]
