@@ -2,6 +2,8 @@
 
 Build an HKS cluster with HPE Morpheus, then upgrade its built-in Calico Open Source to Calico Enterprise.
 
+For how the pieces fit together, see the [high-level design](HLD.md).
+
 **Result:** the standard Calico Open Source to Calico Enterprise operator upgrade works on HKS as shipped. It took about 10 minutes, and Calico Enterprise survives Morpheus cluster refreshes.
 
 | | Version |
@@ -261,7 +263,7 @@ sh demo/test.sh
 Flow logs and the service graph show the VM as `hvm-vms` rather than a bare IP.
 
 - A namespaced policy needs `namespaceSelector: global()` to match a `GlobalNetworkSet`.
-- VMs can't reach pod IPs directly in this lab, because the pods sit behind VXLAN with no BGP router. With a BGP fabric, Calico can advertise pod IPs to the network.
+- VMs can't reach pod IPs directly in this lab, because nothing outside the cluster has a route to the pod CIDR. Peering Calico with the network over BGP would advertise it.
 
 ## 9. Tested so far, and what's left
 
